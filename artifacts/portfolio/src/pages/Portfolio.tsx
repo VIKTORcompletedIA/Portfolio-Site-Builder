@@ -204,15 +204,6 @@ const ImageModal = ({
     return () => document.removeEventListener("keydown", handler);
   }, [open, onPrev, onNext, onClose, zoom]);
 
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    setZoom((z) => {
-      const next = Math.min(5, Math.max(1, parseFloat((z - e.deltaY * 0.001).toFixed(2))));
-      if (next === 1) setPan({ x: 0, y: 0 });
-      return next;
-    });
-  };
-
   const handleMouseDown = (e: React.MouseEvent) => {
     if (zoom <= 1) return;
     e.preventDefault();
@@ -235,10 +226,10 @@ const ImageModal = ({
       className={`image-modal ${open ? "active" : ""}`}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      {/* Toolbar */}
+      {/* Toolbar — zoom controls + close */}
       <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[10001] flex items-center gap-2 bg-[#17181c]/90 border border-amber-400/20 rounded-full px-4 py-2 backdrop-blur-sm">
         <button
-          onClick={() => { setZoom((z) => Math.max(1, parseFloat((z - 0.25).toFixed(2)))); if (zoom <= 1.25) setPan({ x: 0, y: 0 }); }}
+          onClick={() => { setZoom((z) => { const next = Math.max(1, parseFloat((z - 0.25).toFixed(2))); if (next === 1) setPan({ x: 0, y: 0 }); return next; }); }}
           disabled={zoom <= 1}
           className="w-7 h-7 flex items-center justify-center rounded-full text-amber-400 hover:bg-amber-400/10 disabled:opacity-30 transition-colors text-lg font-bold"
         >−</button>
@@ -249,11 +240,18 @@ const ImageModal = ({
           className="w-7 h-7 flex items-center justify-center rounded-full text-amber-400 hover:bg-amber-400/10 disabled:opacity-30 transition-colors text-lg font-bold"
         >+</button>
         {zoom > 1 && (
-          <button onClick={resetView} className="ml-1 text-[10px] uppercase tracking-wider text-amber-400/60 hover:text-amber-400 transition-colors px-2">
+          <button onClick={resetView} className="text-[10px] uppercase tracking-wider text-amber-400/60 hover:text-amber-400 transition-colors px-2 border-l border-amber-400/20 ml-1 pl-3">
             Reset
           </button>
         )}
-        <span className="ml-2 text-[#8b8d97] text-[10px] uppercase tracking-wider hidden md:block">Scroll para zoom · Arrastar para mover</span>
+        <div className="w-px h-4 bg-amber-400/20 mx-1" />
+        <button
+          onClick={onClose}
+          className="w-7 h-7 flex items-center justify-center rounded-full text-amber-400 hover:bg-amber-400/10 transition-colors"
+          title="Fechar (Esc)"
+        >
+          <Icon name="x" size={16} />
+        </button>
       </div>
 
       {/* Nav prev */}
@@ -265,10 +263,9 @@ const ImageModal = ({
         <Icon name="chevron-left" size={24} />
       </button>
 
-      {/* Image area */}
+      {/* Image area — drag only, no scroll zoom */}
       <div
         className="w-full h-full flex items-center justify-center"
-        onWheel={handleWheel}
         style={{ cursor: zoom > 1 ? (dragging ? "grabbing" : "grab") : "default" }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
@@ -305,14 +302,6 @@ const ImageModal = ({
         disabled={current === total - 1}
       >
         <Icon name="chevron-right" size={24} />
-      </button>
-
-      {/* Close */}
-      <button
-        onClick={onClose}
-        className="image-modal-nav fixed top-4 right-4 z-[10001]"
-      >
-        <Icon name="x" size={20} />
       </button>
 
       {/* Caption */}
