@@ -10,7 +10,8 @@ interface Project {
   mainIcon: string;
   mainLabel: string;
   mainSrc?: string;
-  thumbnails: { icon: string; label: string; src?: string }[];
+  mainRender?: boolean;
+  thumbnails: { icon: string; label: string; src?: string; render?: boolean }[];
 }
 
 // ─── Data ───────────────────────────────────────────────────────────────────
@@ -52,17 +53,19 @@ const projects: Project[] = [
   {
     id: "p3",
     tag: "Projeto 03",
-    category: "Projetos Arquitetônicos",
+    category: "Arquitetônico",
     title: "Projetos Arquitetônicos Renderizados",
     description:
-      "Projeto com desenvolvimento arquitetônico, representação estrutural e vistas técnicas de edifício residencial multifamiliar.",
+      "Estudos de fachadas residenciais com renders fotorrealistas, explorando diferentes estilos — do contemporâneo ao colonial — com variações de volumetria, revestimentos, cobertura, iluminação e paisagismo integrado.",
     mainIcon: "building",
-    mainLabel: "Residência — Vista Geral",
+    mainLabel: "Fachada Contemporânea — Térrea com Telha e Madeira",
+    mainSrc: "/p3-fachada-1.png",
+    mainRender: true,
     thumbnails: [
-      { icon: "eye", label: "Vista 01" },
-      { icon: "git-branch", label: "Estrutura" },
-      { icon: "layout", label: "Planta" },
-      { icon: "eye", label: "Detalhe" },
+      { icon: "eye", label: "Fachada Sobrado — Estilo Clássico", src: "/p3-fachada-2.png", render: true },
+      { icon: "eye", label: "Fachada Sobrado — Estilo Contemporâneo", src: "/p3-fachada-4.png", render: true },
+      { icon: "eye", label: "Fachada Térrea — Com Painel Solar", src: "/p3-fachada-5.png", render: true },
+      { icon: "eye", label: "Fachada Térrea — Estilo Colonial", src: "/p3-fachada-6.png", render: true },
     ],
   },
 ];
@@ -122,12 +125,14 @@ const ImgPlaceholder = ({
   className = "",
   onClick,
   src,
+  render = false,
 }: {
   icon: string;
   label: string;
   className?: string;
   onClick?: () => void;
   src?: string;
+  render?: boolean;
 }) => {
   if (src) {
     return (
@@ -135,10 +140,10 @@ const ImgPlaceholder = ({
         <img
           src={src}
           alt={label}
-          className="w-full h-full object-contain bg-[#0e0f11] transition-transform duration-500 group-hover:scale-105"
+          className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${render ? "object-cover" : "object-contain bg-[#0e0f11] p-2"}`}
         />
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-end">
-          <span className="w-full text-center text-[10px] uppercase tracking-widest text-amber-400/0 group-hover:text-amber-400/90 pb-3 transition-all duration-300 font-medium">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end">
+          <span className="w-full text-center text-[10px] uppercase tracking-widest text-amber-400 pb-3 px-2 font-medium drop-shadow-lg">
             {label}
           </span>
         </div>
@@ -458,19 +463,21 @@ const ProjectCard = ({ project }: { project: Project }) => {
           icon={project.mainIcon}
           label={project.mainLabel}
           src={project.mainSrc}
-          className="aspect-[4/3] md:aspect-[21/6] bg-[#0e0f11] border-t border-b border-[#3a3c45]"
+          render={project.mainRender}
+          className={`border-t border-b border-[#3a3c45] bg-[#0e0f11] ${project.mainRender ? "aspect-[16/9]" : "aspect-[3/2] md:aspect-[16/7]"}`}
           onClick={() => openModal(0)}
         />
 
         {/* Thumbnails */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-[3px] bg-[#3a3c45]">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-[2px] bg-[#3a3c45]">
           {project.thumbnails.map((thumb, i) => (
             <ImgPlaceholder
               key={i}
               icon={thumb.icon}
               label={thumb.label}
               src={thumb.src}
-              className="bg-[#17181c] aspect-square"
+              render={thumb.render}
+              className={`aspect-[4/3] ${thumb.src ? "" : "bg-[#17181c]"}`}
               onClick={() => openModal(i + 1)}
             />
           ))}
@@ -492,9 +499,9 @@ const ProjectCard = ({ project }: { project: Project }) => {
 
 // ─── Structural Card (with modal) ────────────────────────────────────────────
 const structuralItems = [
-  { icon: "grid-3x3", label: "Forma — Laje", desc: "Planta de forma — Laje do pavimento tipo" },
-  { icon: "columns", label: "Pilares", desc: "Detalhamento de armadura dos pilares" },
-  { icon: "layers", label: "Fundação", desc: "Planta de locação e cargas de fundação" },
+  { icon: "grid-3x3", label: "Render Estrutural — Vista Diurna", desc: "Modelo 3D da estrutura de concreto armado com lajes, vigas e pilares em perspectiva diurna.", src: "/est-foto-dia.png", render: true },
+  { icon: "columns", label: "Render Estrutural — Perspectiva Noturna", desc: "Perspectiva noturna com iluminação artifical destacando os elementos estruturais — pilares, vigas e lajes.", src: "/est-noite-perspectiva.png", render: true },
+  { icon: "layers", label: "Render Estrutural — Vista Frontal Noturna", desc: "Vista frontal noturna da estrutura evidenciando a modulação dos pilares e o balanço das lajes.", src: "/est-noite-frontal.png", render: true },
 ];
 
 const StructuralCard = () => {
@@ -522,20 +529,23 @@ const StructuralCard = () => {
             Projeto Estrutural
           </h3>
           <p className="text-[#8b8d97] text-sm md:text-base leading-relaxed max-w-2xl">
-            Detalhamento estrutural com representação de formas, armaduras e elementos de fundação.
+            Modelagem e renderização 3D da estrutura de concreto armado — pilares, vigas, lajes e fundações — com visualização fotorrealista em diferentes perspectivas e condições de iluminação.
           </p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-[3px] bg-[#3a3c45]">
-          {structuralItems.map(({ icon, label, desc }, i) => (
-            <div key={label} className="bg-[#17181c] flex flex-col">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-[2px] bg-[#3a3c45]">
+          {structuralItems.map(({ icon, label, desc, src, render }, i) => (
+            <div key={label} className="bg-[#0e0f11] flex flex-col">
               <ImgPlaceholder
                 icon={icon}
                 label={label}
-                className="aspect-square bg-[#0e0f11]"
+                src={src}
+                render={render}
+                className="aspect-[16/9] bg-[#0e0f11]"
                 onClick={() => openModal(i)}
               />
-              <div className="p-5">
-                <p className="text-sm text-[#8b8d97]">{desc}</p>
+              <div className="p-4 border-t border-[#24262d]/50">
+                <p className="text-xs font-medium text-amber-400/70 uppercase tracking-wider mb-1">{label.split("—")[0].trim()}</p>
+                <p className="text-xs text-[#8b8d97] leading-relaxed">{desc}</p>
               </div>
             </div>
           ))}
@@ -547,7 +557,7 @@ const StructuralCard = () => {
         onClose={() => setModalOpen(false)}
         total={structuralItems.length}
         current={modalIndex}
-        images={structuralItems.map((s) => ({ label: s.label }))}
+        images={structuralItems.map((s) => ({ label: s.label, src: s.src }))}
         onPrev={() => setModalIndex((i) => Math.max(0, i - 1))}
         onNext={() => setModalIndex((i) => Math.min(structuralItems.length - 1, i + 1))}
       />
