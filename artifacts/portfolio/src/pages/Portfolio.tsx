@@ -11,7 +11,8 @@ interface Project {
   mainLabel: string;
   mainSrc?: string;
   mainRender?: boolean;
-  thumbnails: { icon: string; label: string; src?: string; render?: boolean }[];
+  mainFlipX?: boolean;
+  thumbnails: { icon: string; label: string; src?: string; render?: boolean; flipX?: boolean }[];
 }
 
 // ─── Data ───────────────────────────────────────────────────────────────────
@@ -27,8 +28,8 @@ const projects: Project[] = [
     mainLabel: "Planta Arquitetônica — Pavimento Tipo",
     mainSrc: "/p1-arquitetonico.png",
     thumbnails: [
-      { icon: "eye", label: "Vista Frontal", src: "/p1-vista-frontal.png" },
-      { icon: "eye", label: "Vista Lateral", src: "/p1-vista-lateral.png" },
+      { icon: "eye", label: "Vista Frontal", src: "/p1-vista-frontal.png", render: true },
+      { icon: "eye", label: "Vista Lateral", src: "/p1-vista-lateral.png", render: true },
       { icon: "layout", label: "Forma Estrutural — Laje", src: "/p1-forma-estrutural.png" },
       { icon: "layout", label: "Cálculos de Estrutura", src: "/p1-calculos-estrutura.png" },
     ],
@@ -43,10 +44,11 @@ const projects: Project[] = [
     mainIcon: "home",
     mainLabel: "Planta Baixa — Residência Unifamiliar",
     mainSrc: "/p2-planta-baixa.png",
+    mainFlipX: true,
     thumbnails: [
-      { icon: "eye", label: "Fachada — Render", src: "/p2-fachada-render.png" },
+      { icon: "eye", label: "Fachada — Render", src: "/p2-fachada-render.png", render: true },
       { icon: "layout", label: "Corte Transversal", src: "/p2-corte-transversal.png" },
-      { icon: "git-branch", label: "Render Estrutural 3D", src: "/p2-render-estrutural.png" },
+      { icon: "git-branch", label: "Render Estrutural 3D", src: "/p2-render-estrutural.png", render: true },
       { icon: "eye", label: "Projeto Hidrossanitário", src: "/p2-hidrossanitario.png" },
     ],
   },
@@ -126,6 +128,7 @@ const ImgPlaceholder = ({
   onClick,
   src,
   render = false,
+  flipX = false,
 }: {
   icon: string;
   label: string;
@@ -133,6 +136,7 @@ const ImgPlaceholder = ({
   onClick?: () => void;
   src?: string;
   render?: boolean;
+  flipX?: boolean;
 }) => {
   if (src) {
     return (
@@ -140,6 +144,7 @@ const ImgPlaceholder = ({
         <img
           src={src}
           alt={label}
+          style={flipX ? { transform: "scaleX(-1)" } : undefined}
           className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${render ? "object-cover" : "object-contain bg-[#0e0f11] p-2"}`}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end">
@@ -464,6 +469,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
           label={project.mainLabel}
           src={project.mainSrc}
           render={project.mainRender}
+          flipX={project.mainFlipX}
           className={`border-t border-b border-[#3a3c45] bg-[#0e0f11] ${project.mainRender ? "aspect-[16/9]" : "aspect-[3/2] md:aspect-[16/7]"}`}
           onClick={() => openModal(0)}
         />
@@ -477,6 +483,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
               label={thumb.label}
               src={thumb.src}
               render={thumb.render}
+              flipX={thumb.flipX}
               className={`aspect-[4/3] ${thumb.src ? "" : "bg-[#17181c]"}`}
               onClick={() => openModal(i + 1)}
             />
