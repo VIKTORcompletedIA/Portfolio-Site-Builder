@@ -305,8 +305,13 @@ const ImageModal = ({
       </button>
 
       {/* Caption */}
-      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[10001] bg-amber-400/10 border border-amber-400/30 px-4 py-2 rounded-full text-xs text-amber-400 uppercase tracking-widest whitespace-nowrap">
-        {currentImage?.label} — {current + 1} / {total}
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[10001] flex flex-col items-center gap-1 max-w-[90vw]">
+        <span className="hidden md:block bg-amber-400/10 border border-amber-400/30 px-4 py-1.5 rounded-full text-[10px] text-amber-400 uppercase tracking-widest text-center max-w-full truncate">
+          {currentImage?.label}
+        </span>
+        <span className="bg-amber-400/10 border border-amber-400/30 px-4 py-1.5 rounded-full text-[10px] text-amber-400 uppercase tracking-widest whitespace-nowrap">
+          {current + 1} / {total}
+        </span>
       </div>
     </div>
   );
