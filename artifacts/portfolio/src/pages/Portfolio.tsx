@@ -30,8 +30,8 @@ const projects: Project[] = [
     thumbnails: [
       { icon: "eye", label: "Vista Frontal", src: "/p1-vista-frontal.png", render: true },
       { icon: "eye", label: "Vista Lateral", src: "/p1-vista-lateral.png", render: true },
-      { icon: "layout", label: "Forma Estrutural — Laje", src: "/p1-forma-estrutural.png" },
-      { icon: "layout", label: "Cálculos de Estrutura", src: "/p1-calculos-estrutura.png" },
+      { icon: "layout", label: "Forma Estrutural — Laje", src: "/p1-forma-estrutural.png", render: true },
+      { icon: "layout", label: "Cálculos de Estrutura", src: "/p1-calculos-estrutura.png", render: true },
     ],
   },
   {
@@ -44,12 +44,11 @@ const projects: Project[] = [
     mainIcon: "home",
     mainLabel: "Planta Baixa — Residência Unifamiliar",
     mainSrc: "/p2-planta-baixa.png",
-    mainFlipX: true,
     thumbnails: [
       { icon: "eye", label: "Fachada — Render", src: "/p2-fachada-render.png", render: true },
-      { icon: "layout", label: "Corte Transversal", src: "/p2-corte-transversal.png" },
+      { icon: "layout", label: "Corte Transversal", src: "/p2-corte-transversal.png", render: true },
       { icon: "git-branch", label: "Render Estrutural 3D", src: "/p2-render-estrutural.png", render: true },
-      { icon: "eye", label: "Projeto Hidrossanitário", src: "/p2-hidrossanitario.png" },
+      { icon: "eye", label: "Projeto Hidrossanitário", src: "/p2-hidrossanitario.png", render: true },
     ],
   },
   {
@@ -183,72 +182,142 @@ const ImageModal = ({
   onNext: () => void;
   images?: { src?: string; label: string }[];
 }) => {
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+  const dragStart = useRef<{ mx: number; my: number; px: number; py: number } | null>(null);
+
+  const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
+
+  useEffect(() => { resetView(); }, [current]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (!open) return;
-      if (e.key === "ArrowLeft") onPrev();
-      if (e.key === "ArrowRight") onNext();
+      if (e.key === "ArrowLeft" && zoom === 1) onPrev();
+      if (e.key === "ArrowRight" && zoom === 1) onNext();
       if (e.key === "Escape") onClose();
+      if (e.key === "+" || e.key === "=") setZoom((z) => Math.min(5, parseFloat((z + 0.25).toFixed(2))));
+      if (e.key === "-") setZoom((z) => { const next = Math.max(1, parseFloat((z - 0.25).toFixed(2))); if (next === 1) setPan({ x: 0, y: 0 }); return next; });
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [open, onPrev, onNext, onClose]);
+  }, [open, onPrev, onNext, onClose, zoom]);
+
+  const handleWheel = (e: React.WheelEvent) => {
+    e.preventDefault();
+    setZoom((z) => {
+      const next = Math.min(5, Math.max(1, parseFloat((z - e.deltaY * 0.001).toFixed(2))));
+      if (next === 1) setPan({ x: 0, y: 0 });
+      return next;
+    });
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (zoom <= 1) return;
+    e.preventDefault();
+    setDragging(true);
+    dragStart.current = { mx: e.clientX, my: e.clientY, px: pan.x, py: pan.y };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!dragging || !dragStart.current) return;
+    setPan({ x: dragStart.current.px + (e.clientX - dragStart.current.mx), y: dragStart.current.py + (e.clientY - dragStart.current.my) });
+  };
+
+  const handleMouseUp = () => { setDragging(false); dragStart.current = null; };
 
   const currentImage = images[current] ?? { label: "" };
+  const zoomPct = Math.round(zoom * 100);
 
   return (
     <div
       className={`image-modal ${open ? "active" : ""}`}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="relative w-full max-w-5xl max-h-[90vh] flex items-center justify-center px-20">
+      {/* Toolbar */}
+      <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[10001] flex items-center gap-2 bg-[#17181c]/90 border border-amber-400/20 rounded-full px-4 py-2 backdrop-blur-sm">
         <button
-          className="image-modal-nav"
-          style={{ left: 20 }}
-          onClick={onPrev}
-          disabled={current === 0}
-        >
-          <Icon name="chevron-left" size={24} />
-        </button>
-
-        <div className="w-full bg-[#17181c] rounded-lg border border-amber-400/20 flex items-center justify-center overflow-hidden" style={{ maxHeight: "80vh" }}>
-          {currentImage?.src ? (
-            <img
-              src={currentImage.src}
-              alt={currentImage.label}
-              className="max-w-full max-h-[80vh] object-contain"
-            />
-          ) : (
-            <div className="text-center opacity-30 p-16">
-              <Icon name="image" size={64} className="mx-auto mb-4 text-amber-400" />
-              <p className="text-amber-400 text-sm uppercase tracking-widest">{currentImage?.label || "Imagem"}</p>
-            </div>
-          )}
-        </div>
-
+          onClick={() => { setZoom((z) => Math.max(1, parseFloat((z - 0.25).toFixed(2)))); if (zoom <= 1.25) setPan({ x: 0, y: 0 }); }}
+          disabled={zoom <= 1}
+          className="w-7 h-7 flex items-center justify-center rounded-full text-amber-400 hover:bg-amber-400/10 disabled:opacity-30 transition-colors text-lg font-bold"
+        >−</button>
+        <span className="text-amber-400 text-xs font-mono w-12 text-center">{zoomPct}%</span>
         <button
-          className="image-modal-nav"
-          style={{ right: 20 }}
-          onClick={onNext}
-          disabled={current === total - 1}
-        >
-          <Icon name="chevron-right" size={24} />
-        </button>
+          onClick={() => setZoom((z) => Math.min(5, parseFloat((z + 0.25).toFixed(2))))}
+          disabled={zoom >= 5}
+          className="w-7 h-7 flex items-center justify-center rounded-full text-amber-400 hover:bg-amber-400/10 disabled:opacity-30 transition-colors text-lg font-bold"
+        >+</button>
+        {zoom > 1 && (
+          <button onClick={resetView} className="ml-1 text-[10px] uppercase tracking-wider text-amber-400/60 hover:text-amber-400 transition-colors px-2">
+            Reset
+          </button>
+        )}
+        <span className="ml-2 text-[#8b8d97] text-[10px] uppercase tracking-wider hidden md:block">Scroll para zoom · Arrastar para mover</span>
+      </div>
 
-        <button
-          onClick={onClose}
-          style={{ position: "absolute", top: -16, right: 20 }}
-          className="image-modal-nav"
-        >
-          <Icon name="x" size={20} />
-        </button>
+      {/* Nav prev */}
+      <button
+        className="image-modal-nav fixed left-4 top-1/2 -translate-y-1/2 z-[10001]"
+        onClick={(e) => { e.stopPropagation(); onPrev(); }}
+        disabled={current === 0}
+      >
+        <Icon name="chevron-left" size={24} />
+      </button>
 
-        <div
-          style={{ position: "absolute", bottom: -40, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap" }}
-          className="bg-amber-400/10 border border-amber-400/30 px-4 py-2 rounded-full text-xs text-amber-400 uppercase tracking-widest"
-        >
-          {currentImage?.label} — {current + 1} / {total}
-        </div>
+      {/* Image area */}
+      <div
+        className="w-full h-full flex items-center justify-center"
+        onWheel={handleWheel}
+        style={{ cursor: zoom > 1 ? (dragging ? "grabbing" : "grab") : "default" }}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+      >
+        {currentImage?.src ? (
+          <img
+            src={currentImage.src}
+            alt={currentImage.label}
+            draggable={false}
+            style={{
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+              transformOrigin: "center center",
+              transition: dragging ? "none" : "transform 0.15s ease",
+              maxWidth: "92vw",
+              maxHeight: "88vh",
+              objectFit: "contain",
+              userSelect: "none",
+            }}
+          />
+        ) : (
+          <div className="text-center opacity-30 p-16">
+            <Icon name="image" size={64} className="mx-auto mb-4 text-amber-400" />
+            <p className="text-amber-400 text-sm uppercase tracking-widest">{currentImage?.label || "Imagem"}</p>
+          </div>
+        )}
+      </div>
+
+      {/* Nav next */}
+      <button
+        className="image-modal-nav fixed right-4 top-1/2 -translate-y-1/2 z-[10001]"
+        onClick={(e) => { e.stopPropagation(); onNext(); }}
+        disabled={current === total - 1}
+      >
+        <Icon name="chevron-right" size={24} />
+      </button>
+
+      {/* Close */}
+      <button
+        onClick={onClose}
+        className="image-modal-nav fixed top-4 right-4 z-[10001]"
+      >
+        <Icon name="x" size={20} />
+      </button>
+
+      {/* Caption */}
+      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[10001] bg-amber-400/10 border border-amber-400/30 px-4 py-2 rounded-full text-xs text-amber-400 uppercase tracking-widest whitespace-nowrap">
+        {currentImage?.label} — {current + 1} / {total}
       </div>
     </div>
   );
