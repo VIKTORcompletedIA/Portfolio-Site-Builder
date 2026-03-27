@@ -883,7 +883,7 @@ const Navbar = () => {
     >
       <div className="max-w-6xl mx-auto px-6 flex items-center justify-between h-16">
         <a href="#inicio" className="font-serif text-lg font-semibold text-amber-400 tracking-wide">
-          EC<span className="text-[#8b8d97] font-sans text-sm ml-1">portfólio</span>
+          VGP<span className="text-[#8b8d97] font-sans text-sm ml-1">portfólio</span>
         </a>
         <div className="hidden md:flex items-center gap-8 text-sm text-[#8b8d97]">
           {links.map(({ href, label, id }) => (
