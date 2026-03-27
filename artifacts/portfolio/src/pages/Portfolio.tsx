@@ -664,17 +664,17 @@ const Projects = () => (
 
 // ─── Architecture Section ────────────────────────────────────────────────────
 const Architecture = () => (
-  <section id="arquitetura" className="py-32 px-6 border-t border-[#24262d]/30">
+  <section id="arquitetura" className="py-16 md:py-32 px-4 md:px-6 border-t border-[#24262d]/30">
     <div className="max-w-6xl mx-auto">
       <FadeIn>
         <div className="flex items-center gap-3 mb-3">
           <span className="w-10 h-px bg-amber-400/50" />
           <span className="text-amber-400 text-xs uppercase tracking-[3px] font-medium">Arquitetura</span>
         </div>
-        <h2 className="section-title font-serif text-3xl md:text-4xl font-semibold mb-4 text-[#e4e4e7]">
+        <h2 className="section-title font-serif text-2xl md:text-4xl font-semibold mb-4 text-[#e4e4e7]">
           Planta Arquitetônica
         </h2>
-        <p className="text-[#8b8d97] mb-16 max-w-lg">
+        <p className="text-[#8b8d97] mb-8 md:mb-16 max-w-lg text-sm md:text-base">
           Representação técnica de plantas baixas com detalhamento de ambientes e dimensionamento.
         </p>
         <div className="grid md:grid-cols-2 gap-6">
@@ -705,17 +705,17 @@ const Architecture = () => (
 
 // ─── Structural Section ──────────────────────────────────────────────────────
 const Structural = () => (
-  <section id="estrutural" className="py-32 px-6 border-t border-[#24262d]/30">
+  <section id="estrutural" className="py-16 md:py-32 px-4 md:px-6 border-t border-[#24262d]/30">
     <div className="max-w-6xl mx-auto">
       <FadeIn>
         <div className="flex items-center gap-3 mb-3">
           <span className="w-10 h-px bg-amber-400/50" />
           <span className="text-amber-400 text-xs uppercase tracking-[3px] font-medium">Estrutural</span>
         </div>
-        <h2 className="font-serif text-3xl md:text-4xl font-semibold mb-4 text-[#e4e4e7]">
+        <h2 className="font-serif text-2xl md:text-4xl font-semibold mb-4 text-[#e4e4e7]">
           Projeto Estrutural
         </h2>
-        <p className="text-[#8b8d97] mb-16 max-w-lg">
+        <p className="text-[#8b8d97] mb-8 md:mb-16 max-w-lg text-sm md:text-base">
           Detalhamento estrutural com representação de formas, armaduras e elementos de fundação.
         </p>
         <div className="grid md:grid-cols-3 gap-6">
@@ -783,15 +783,15 @@ const Documentation = () => (
               className="card-hover stat-card group cursor-pointer rounded-xl overflow-hidden"
               style={{ border: "1px solid rgba(200,164,110,.15)" }}
             >
-              <div className="p-8 text-center">
-                <div className="mb-6 flex justify-center">
-                  <div className="w-16 h-16 bg-amber-400/10 rounded-lg flex items-center justify-center group-hover:bg-amber-400/20 transition-all duration-300">
-                    <Icon name={icon} size={32} className="text-amber-400" />
+              <div className="p-5 md:p-8 text-center">
+                <div className="mb-4 md:mb-6 flex justify-center">
+                  <div className="w-12 h-12 md:w-16 md:h-16 bg-amber-400/10 rounded-lg flex items-center justify-center group-hover:bg-amber-400/20 transition-all duration-300">
+                    <Icon name={icon} size={26} className="text-amber-400" />
                   </div>
                 </div>
-                <h3 className="font-serif text-xl font-semibold mb-3 text-[#e4e4e7]">{title}</h3>
+                <h3 className="font-serif text-lg md:text-xl font-semibold mb-2 md:mb-3 text-[#e4e4e7]">{title}</h3>
                 <p className="text-[#8b8d97] text-sm leading-relaxed">{desc}</p>
-                <div className="mt-6 pt-6 border-t border-[#24262d]/50">
+                <div className="mt-4 md:mt-6 pt-4 md:pt-6 border-t border-[#24262d]/50">
                   <span className="text-amber-400 text-xs uppercase tracking-wider font-medium">Capacidade Técnica</span>
                 </div>
               </div>
@@ -822,10 +822,10 @@ const Contact = () => (
         <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
           <a
             href="mailto:victorguilherme.p@hotmail.com"
-            className="flex items-center gap-3 rounded-lg px-6 py-4 contact-link transition-colors card-hover"
+            className="flex items-center gap-3 rounded-lg px-5 py-4 contact-link transition-colors card-hover max-w-full"
           >
-            <Icon name="mail" size={20} className="text-amber-400" />
-            <span className="text-sm text-[#e4e4e7]">victorguilherme.p@hotmail.com</span>
+            <Icon name="mail" size={18} className="text-amber-400 shrink-0" />
+            <span className="text-xs md:text-sm text-[#e4e4e7] break-all">victorguilherme.p@hotmail.com</span>
           </a>
           <a
             href="tel:+5511955562491"

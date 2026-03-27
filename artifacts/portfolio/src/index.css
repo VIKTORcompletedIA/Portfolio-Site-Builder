@@ -260,3 +260,32 @@ nav { animation: slideInDown .6s cubic-bezier(.34,.1,.64,1) forwards; }
   border-color: #c8a46e;
   box-shadow: 0 0 20px rgba(200,164,110,.25);
 }
+
+/* ─── Mobile improvements ─────────────────────────────────── */
+@media (max-width: 640px) {
+  .image-modal-nav {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Disable hover lift/glow on touch devices (no hover support) */
+@media (hover: none) {
+  .card-hover:hover {
+    transform: none !important;
+    box-shadow: none !important;
+    border-color: rgba(200,164,110,.15) !important;
+  }
+  .card-hover::before { display: none; }
+  .stat-card:hover {
+    transform: none !important;
+    background: linear-gradient(135deg, rgba(200,164,110,.08), rgba(200,164,110,.02)) !important;
+    border-color: rgba(200,164,110,.15) !important;
+  }
+  .contact-link:hover {
+    background: linear-gradient(135deg, rgba(200,164,110,.1), rgba(200,164,110,.03)) !important;
+    border-color: rgba(200,164,110,.2) !important;
+    box-shadow: none !important;
+  }
+  .img-placeholder::before { display: none; }
+}
