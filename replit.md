@@ -1,5 +1,13 @@
 # Workspace
 
+## Portfolio — Engenharia Civil
+
+Website de portfólio para Victor Guilherme Pedrozo (Engenharia Civil), com dois projetos preenchidos com imagens reais:
+- **Projeto 01 — Edifício Residencial Multifamiliar**: planta arquitetônica (principal), vista frontal, vista lateral, forma estrutural, cálculos de estrutura
+- **Projeto 02 — Residência Unifamiliar**: planta baixa (principal), fachada/render, corte transversal, render estrutural 3D, projeto hidrossanitário
+- As imagens ficam em `artifacts/portfolio/public/` e são referenciadas por URL pública (`/p1-*.png`, `/p2-*.png`)
+- O Projeto 03 e o Projeto Estrutural permanecem com placeholders aguardando imagens
+
 ## Overview
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.

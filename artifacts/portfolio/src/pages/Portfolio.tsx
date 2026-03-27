@@ -9,7 +9,8 @@ interface Project {
   description: string;
   mainIcon: string;
   mainLabel: string;
-  thumbnails: { icon: string; label: string }[];
+  mainSrc?: string;
+  thumbnails: { icon: string; label: string; src?: string }[];
 }
 
 // ─── Data ───────────────────────────────────────────────────────────────────
@@ -22,12 +23,13 @@ const projects: Project[] = [
     description:
       "Projeto residencial multifamiliar contemplando plantas arquitetônicas, cálculo estrutural e projeto de forma.",
     mainIcon: "building-2",
-    mainLabel: "Edifício Residencial — Render Externo",
+    mainLabel: "Planta Arquitetônica — Pavimento Tipo",
+    mainSrc: "/p1-arquitetonico.png",
     thumbnails: [
-      { icon: "eye", label: "Vista 01" },
-      { icon: "eye", label: "Vista 02" },
-      { icon: "layout", label: "Interior" },
-      { icon: "layout", label: "Interior" },
+      { icon: "eye", label: "Vista Frontal", src: "/p1-vista-frontal.png" },
+      { icon: "eye", label: "Vista Lateral", src: "/p1-vista-lateral.png" },
+      { icon: "layout", label: "Forma Estrutural — Laje", src: "/p1-forma-estrutural.png" },
+      { icon: "layout", label: "Cálculos de Estrutura", src: "/p1-calculos-estrutura.png" },
     ],
   },
   {
@@ -36,14 +38,15 @@ const projects: Project[] = [
     category: "Residencial",
     title: "Residência Unifamiliar",
     description:
-      "Projeto residencial com renders internos, vista frontal e representação estrutural.",
+      "Projeto residencial com planta baixa, fachada renderizada, corte transversal, render estrutural 3D e projeto hidrossanitário.",
     mainIcon: "home",
-    mainLabel: "Residência Unifamiliar — Fachada",
+    mainLabel: "Planta Baixa — Residência Unifamiliar",
+    mainSrc: "/p2-planta-baixa.png",
     thumbnails: [
-      { icon: "eye", label: "Fachada" },
-      { icon: "layout", label: "Interior" },
-      { icon: "git-branch", label: "Estrutura" },
-      { icon: "eye", label: "Perspectiva" },
+      { icon: "eye", label: "Fachada — Render", src: "/p2-fachada-render.png" },
+      { icon: "layout", label: "Corte Transversal", src: "/p2-corte-transversal.png" },
+      { icon: "git-branch", label: "Render Estrutural 3D", src: "/p2-render-estrutural.png" },
+      { icon: "eye", label: "Projeto Hidrossanitário", src: "/p2-hidrossanitario.png" },
     ],
   },
   {
@@ -118,19 +121,39 @@ const ImgPlaceholder = ({
   label,
   className = "",
   onClick,
+  src,
 }: {
   icon: string;
   label: string;
   className?: string;
   onClick?: () => void;
-}) => (
-  <div className={`img-placeholder ${className}`} onClick={onClick}>
-    <Icon name={icon} size={36} className="text-amber-400 opacity-30" />
-    <span className="text-[11px] uppercase tracking-widest opacity-20 text-amber-400">
-      {label}
-    </span>
-  </div>
-);
+  src?: string;
+}) => {
+  if (src) {
+    return (
+      <div className={`relative overflow-hidden cursor-pointer group ${className}`} onClick={onClick}>
+        <img
+          src={src}
+          alt={label}
+          className="w-full h-full object-contain bg-[#0e0f11] transition-transform duration-500 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-end">
+          <span className="w-full text-center text-[10px] uppercase tracking-widest text-amber-400/0 group-hover:text-amber-400/90 pb-3 transition-all duration-300 font-medium">
+            {label}
+          </span>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={`img-placeholder ${className}`} onClick={onClick}>
+      <Icon name={icon} size={36} className="text-amber-400 opacity-30" />
+      <span className="text-[11px] uppercase tracking-widest opacity-20 text-amber-400">
+        {label}
+      </span>
+    </div>
+  );
+};
 
 // ─── Image Modal ─────────────────────────────────────────────────────────────
 const ImageModal = ({
@@ -140,6 +163,7 @@ const ImageModal = ({
   current,
   onPrev,
   onNext,
+  images = [],
 }: {
   open: boolean;
   onClose: () => void;
@@ -147,6 +171,7 @@ const ImageModal = ({
   current: number;
   onPrev: () => void;
   onNext: () => void;
+  images?: { src?: string; label: string }[];
 }) => {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -159,12 +184,14 @@ const ImageModal = ({
     return () => document.removeEventListener("keydown", handler);
   }, [open, onPrev, onNext, onClose]);
 
+  const currentImage = images[current] ?? { label: "" };
+
   return (
     <div
       className={`image-modal ${open ? "active" : ""}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative w-full max-w-4xl max-h-[85vh] flex items-center justify-center px-20">
+      <div className="relative w-full max-w-5xl max-h-[90vh] flex items-center justify-center px-20">
         <button
           className="image-modal-nav"
           style={{ left: 20 }}
@@ -174,11 +201,19 @@ const ImageModal = ({
           <Icon name="chevron-left" size={24} />
         </button>
 
-        <div className="w-full aspect-video bg-[#17181c] rounded-lg border border-amber-400/20 flex items-center justify-center">
-          <div className="text-center opacity-30">
-            <Icon name="image" size={64} className="mx-auto mb-4 text-amber-400" />
-            <p className="text-amber-400 text-sm uppercase tracking-widest">Imagem Placeholder</p>
-          </div>
+        <div className="w-full bg-[#17181c] rounded-lg border border-amber-400/20 flex items-center justify-center overflow-hidden" style={{ maxHeight: "80vh" }}>
+          {currentImage?.src ? (
+            <img
+              src={currentImage.src}
+              alt={currentImage.label}
+              className="max-w-full max-h-[80vh] object-contain"
+            />
+          ) : (
+            <div className="text-center opacity-30 p-16">
+              <Icon name="image" size={64} className="mx-auto mb-4 text-amber-400" />
+              <p className="text-amber-400 text-sm uppercase tracking-widest">{currentImage?.label || "Imagem"}</p>
+            </div>
+          )}
         </div>
 
         <button
@@ -192,17 +227,17 @@ const ImageModal = ({
 
         <button
           onClick={onClose}
-          style={{ position: "absolute", top: 20, right: 20 }}
+          style={{ position: "absolute", top: -16, right: 20 }}
           className="image-modal-nav"
         >
           <Icon name="x" size={20} />
         </button>
 
         <div
-          style={{ position: "absolute", bottom: 20, left: "50%", transform: "translateX(-50%)" }}
+          style={{ position: "absolute", bottom: -40, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap" }}
           className="bg-amber-400/10 border border-amber-400/30 px-4 py-2 rounded-full text-xs text-amber-400 uppercase tracking-widest"
         >
-          {current + 1} / {total}
+          {currentImage?.label} — {current + 1} / {total}
         </div>
       </div>
     </div>
@@ -388,7 +423,12 @@ const About = () => (
 const ProjectCard = ({ project }: { project: Project }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalIndex, setModalIndex] = useState(0);
-  const totalImages = 1 + project.thumbnails.length;
+
+  const allImages = [
+    { src: project.mainSrc, label: project.mainLabel },
+    ...project.thumbnails.map((t) => ({ src: t.src, label: t.label })),
+  ];
+  const totalImages = allImages.length;
 
   const openModal = (index: number) => {
     setModalIndex(index);
@@ -417,6 +457,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
         <ImgPlaceholder
           icon={project.mainIcon}
           label={project.mainLabel}
+          src={project.mainSrc}
           className="aspect-[4/3] md:aspect-[21/6] bg-[#0e0f11] border-t border-b border-[#3a3c45]"
           onClick={() => openModal(0)}
         />
@@ -428,6 +469,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
               key={i}
               icon={thumb.icon}
               label={thumb.label}
+              src={thumb.src}
               className="bg-[#17181c] aspect-square"
               onClick={() => openModal(i + 1)}
             />
@@ -440,6 +482,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
         onClose={() => setModalOpen(false)}
         total={totalImages}
         current={modalIndex}
+        images={allImages}
         onPrev={() => setModalIndex((i) => Math.max(0, i - 1))}
         onNext={() => setModalIndex((i) => Math.min(totalImages - 1, i + 1))}
       />
@@ -504,6 +547,7 @@ const StructuralCard = () => {
         onClose={() => setModalOpen(false)}
         total={structuralItems.length}
         current={modalIndex}
+        images={structuralItems.map((s) => ({ label: s.label }))}
         onPrev={() => setModalIndex((i) => Math.max(0, i - 1))}
         onNext={() => setModalIndex((i) => Math.min(structuralItems.length - 1, i + 1))}
       />
